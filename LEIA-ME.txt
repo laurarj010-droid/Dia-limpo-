@@ -1,0 +1,24 @@
+DIA LIMPO - versão web para iPhone
+
+Arquivos (envie TODOS, na mesma pasta):
+index.html, manifest.webmanifest, sw.js, icon-180.png, icon-192.png, icon-512.png
+
+Como publicar só pelo iPhone (GitHub Pages, gratuito):
+1. No app Arquivos, toque no .zip para descompactar.
+2. No Safari, entre em github.com e crie uma conta (se não tiver).
+3. Toque em "+" > New repository. Nome: dia-limpo. Marque "Public". Create.
+4. No repositório: "Add file" > "Upload files" > escolha os 6 arquivos > "Commit changes".
+   (Se o botão não aparecer, use aA > "Solicitar Site para Computador".)
+5. Settings > Pages > Source: "Deploy from a branch" > Branch: main / (root) > Save.
+6. Depois de 1 a 2 minutos o endereço aparece: https://SEU-USUARIO.github.io/dia-limpo/
+7. Abra esse endereço no Safari > Compartilhar > "Adicionar à Tela de Início".
+
+Privacidade: o repositório público contém só o código do app.
+Seus dias, recaídas e o nome do hábito ficam salvos apenas no iPhone.
+
+Depois de instalado, abra uma vez com internet; a partir daí funciona offline.
+Use Ajustes > "Copiar backup" de vez em quando e guarde o texto nas Notas.
+Apagar o ícone da Tela de Início apaga também os dados.
+
+Para trocar versículos ou motivos: edite o bloco CONTEUDO no index.html.
+Ao atualizar o app, mude 'dia-limpo-v1' para 'dia-limpo-v2' no sw.js.

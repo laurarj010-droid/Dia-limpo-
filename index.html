@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dia Limpo</title>
+<meta name="claude:search" content="Contador pessoal de dias sem um hábito, com calendário mensal, registro de recaídas e histórico de sequências. Mostra um versículo bíblico e uma frase de ânimo por dia. Visual calmo em verde e tons claros, parecido com um app de hábitos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Dia Limpo">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#13201A);--card:light-dark(#FFFDF8,#1C2B24);--ink:light-dark(#1F2D27,#ECEFE9);--muted:light-dark(#66736D,#9FB0A7);--line:light-dark(#E5DED1,#2C3D34);--green:light-dark(#2F6E52,#6CC59A);--onGreen:light-dark(#fff,#0E1A14);--soft:light-dark(#CFE5D7,#2A4A3A);--rel:light-dark(#E8A493,#9A5545);--relInk:light-dark(#86392A,#FFE1D8);--gold:light-dark(#A87A22,#E3BE6E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 4px 18px rgb(60 50 30/.07)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px);display:grid;gap:16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.gear{width:44px;font-size:22px;color:var(--muted)}
+#hero{background:var(--green);color:var(--onGreen);border-radius:26px;padding:26px 20px 18px;text-align:center}
+#count{font-size:96px;font-weight:800;line-height:1;letter-spacing:-.04em}
+#countLabel{font-size:19px;font-weight:700;margin-top:4px}
+#countSub{opacity:.85;font-size:14px;margin-top:2px}
+.acts{display:grid;gap:8px;margin-top:20px}
+.btnMain{background:var(--onGreen);color:var(--green);border-radius:16px;font-weight:700;font-size:16px;padding:12px}
+.btnMain.done{background:transparent;color:var(--onGreen);border:2px solid currentColor}
+.btnGhost{color:var(--onGreen);opacity:.85;font-weight:600;font-size:15px}
+#notice{background:var(--soft);border-radius:16px;padding:14px;text-align:center;font-size:15px}
+#notice[hidden]{display:none}
+</style>
+<main>
+<div class="top"><div class="brand">Dia Limpo</div><button class="gear" id="openSettings" aria-label="Ajustes">⚙︎</button></div>
+
+<section id="hero">
+  <div id="count">0</div>
+  <div id="countLabel">dias seguidos</div>
+  <div id="countSub"></div>
+  <div class="acts">
+    <button class="btnMain" id="btnToday">Marcar hoje como limpo</button>
+    <button class="btnGhost" id="btnRelapse">Registrar recaída</button>
+  </div>
+</section>
+<div id="notice" hidden role="status"></div>
+
+<style>
+.lbl{font-size:12px;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:8px}
+#verse{font-size:19px;line-height:1.5;font-family:Georgia,"Times New Roman",serif}
+#ref{color:var(--muted);font-size:13px;font-weight:600;margin-top:8px}
+#reason{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;color:var(--green);font-weight:650}
+</style>
+<section class="card">
+  <div class="lbl">Palavra de hoje</div>
+  <div id="verse"></div>
+  <div id="ref"></div>
+  <div id="reason"></div>
+</section>
+
+<style>
+.calHead{display:flex;justify-content:space-between;align-items:center}
+.calHead button{width:44px;font-size:26px}
+.calHead button:disabled{opacity:.2}
+#monthTitle{font-weight:700;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wd{font-size:12px;color:var(--muted);font-weight:700;padding:4px 0}
+.day{aspect-ratio:1;display:grid;place-items:center;min-height:0;padding:0}
+.day span{width:84%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.day.clean span{background:var(--soft)}
+.day.confirmed span{background:var(--green);color:var(--onGreen);font-weight:700}
+.day.relapse span{background:var(--rel);color:var(--relInk);font-weight:700}
+.day.none span{color:var(--muted)}
+.day.today span{box-shadow:inset 0 0 0 2px var(--ink)}
+.day:disabled span{opacity:.35}
+.legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hint{text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+</style>
+<section class="card">
+  <div class="calHead"><button id="prevM" aria-label="Mês anterior">‹</button><div id="monthTitle"></div><button id="nextM" aria-label="Próximo mês">›</button></div>
+  <div class="grid" id="wds"></div>
+  <div class="grid" id="days"></div>
+  <div class="legend"><span><i style="background:var(--green)"></i>Confirmado</span><span><i style="background:var(--soft)"></i>Limpo</span><span><i style="background:var(--rel)"></i>Recaída</span></div>
+  <div class="hint">Toque em um dia para confirmar ou corrigir.</div>
+</section>
+
+<style>
+.h2{font-weight:700;font-size:17px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat small{color:var(--muted);font-size:13px}
+.sub{color:var(--muted);font-weight:700;font-size:13px;margin:16px 0 4px}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+.row span{color:var(--muted)}
+.foot{text-align:center;color:var(--muted);font-size:13px}
+</style>
+<section class="card">
+  <div class="h2">Sua caminhada</div>
+  <div class="stats"><div class="stat"><b id="best">0</b><small>melhor sequência</small></div><div class="stat"><b id="total">0</b><small>dias limpos no total</small></div></div>
+  <div id="past"></div>
+</section>
+<div class="foot">Seus dados ficam só neste aparelho.</div>
+</main>
+
+<style>
+#scrim{position:fixed;inset:0;background:rgb(0 0 0/.4);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+#scrim[hidden]{display:none}
+#sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto}
+#sheet h3{margin:0 0 6px;font-size:20px}
+#sheet p{margin:0 0 14px;color:var(--muted)}
+.opts{display:grid;gap:8px}
+.opt{border-radius:14px;padding:12px;font-weight:650;background:var(--bg)}
+.opt.pri{background:var(--green);color:var(--onGreen)}
+.opt.dan{color:var(--relInk);background:var(--rel)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input,.field textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.field textarea{min-height:90px;font-size:13px;font-family:ui-monospace,monospace}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:22px}
+.step button:disabled{opacity:.3}
+.step b{min-width:110px;text-align:center}
+.small{font-size:12px;color:var(--muted);margin-top:6px}
+</style>
+<div id="scrim" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script>
+const CONTEUDO = {"traducao": "Almeida Revista e Corrigida (ARC)", "versiculos": [{"ref": "1 Coríntios 10:13", "texto": "Não veio sobre vós tentação, senão humana; mas fiel é Deus, que vos não deixará tentar acima do que podeis; antes, com a tentação dará também o escape, para que a possais suportar."}, {"ref": "Filipenses 4:13", "texto": "Posso todas as coisas naquele que me fortalece."}, {"ref": "Isaías 41:10", "texto": "Não temas, porque eu sou contigo; não te assombres, porque eu sou teu Deus; eu te esforço, e te ajudo, e te sustento com a destra da minha justiça."}, {"ref": "Lamentações 3:22-23", "texto": "As misericórdias do Senhor são a causa de não sermos consumidos, porque as suas misericórdias não têm fim. Novas são cada manhã; grande é a tua fidelidade."}, {"ref": "2 Coríntios 5:17", "texto": "Assim que, se alguém está em Cristo, nova criatura é: as coisas velhas já passaram; eis que tudo se fez novo."}, {"ref": "Gálatas 5:1", "texto": "Estai, pois, firmes na liberdade com que Cristo nos libertou e não torneis a meter-vos debaixo do jugo da servidão."}, {"ref": "Tiago 4:7", "texto": "Sujeitai-vos, pois, a Deus; resisti ao diabo, e ele fugirá de vós."}, {"ref": "1 João 1:9", "texto": "Se confessarmos os nossos pecados, ele é fiel e justo para nos perdoar os pecados e nos purificar de toda injustiça."}, {"ref": "Romanos 8:1", "texto": "Portanto, agora, nenhuma condenação há para os que estão em Cristo Jesus, que não andam segundo a carne, mas segundo o espírito."}, {"ref": "Provérbios 24:16", "texto": "Porque sete vezes cairá o justo e se levantará; mas os ímpios tropeçarão no mal."}, {"ref": "Salmos 46:1", "texto": "Deus é o nosso refúgio e fortaleza, socorro bem presente na angústia."}, {"ref": "Josué 1:9", "texto": "Não to mandei eu? Esforça-te e tem bom ânimo; não pasmes, nem te espantes, porque o Senhor, teu Deus, é contigo, por onde quer que andares."}, {"ref": "Mateus 11:28", "texto": "Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei."}, {"ref": "2 Coríntios 12:9", "texto": "E disse-me: A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza."}, {"ref": "Gálatas 6:9", "texto": "E não nos cansemos de fazer bem, porque a seu tempo ceifaremos, se não houvermos desfalecido."}, {"ref": "Isaías 40:31", "texto": "Mas os que esperam no Senhor renovarão as suas forças e subirão com asas como águias; correrão e não se cansarão; caminharão e não se fatigarão."}, {"ref": "Salmos 51:10", "texto": "Cria em mim, ó Deus, um coração puro e renova em mim um espírito reto."}, {"ref": "Filipenses 1:6", "texto": "Tendo por certo isto mesmo: que aquele que em vós começou a boa obra a aperfeiçoará até ao Dia de Jesus Cristo."}, {"ref": "Romanos 12:2", "texto": "E não vos conformeis com este mundo, mas transformai-vos pela renovação do vosso entendimento, para que experimenteis qual seja a boa, agradável e perfeita vontade de Deus."}, {"ref": "Salmos 34:18", "texto": "Perto está o Senhor dos que têm o coração quebrantado e salva os contritos de espírito."}, {"ref": "Mateus 26:41", "texto": "Vigiai e orai, para que não entreis em tentação; na verdade, o espírito está pronto, mas a carne é fraca."}, {"ref": "Hebreus 4:16", "texto": "Cheguemos, pois, com confiança ao trono da graça, para que possamos alcançar misericórdia e achar graça, a fim de sermos ajudados em tempo oportuno."}, {"ref": "Salmos 121:1-2", "texto": "Levantarei os meus olhos para os montes, de onde vem o meu socorro. O meu socorro vem do Senhor, que fez o céu e a terra."}, {"ref": "João 8:36", "texto": "Se, pois, o Filho vos libertar, verdadeiramente sereis livres."}, {"ref": "1 Pedro 5:7", "texto": "Lançando sobre ele toda a vossa ansiedade, porque ele tem cuidado de vós."}, {"ref": "Salmos 37:5", "texto": "Entrega o teu caminho ao Senhor; confia nele, e ele tudo fará."}, {"ref": "Miquéias 7:8", "texto": "Ó inimiga minha, não te alegres a meu respeito; ainda que eu tenha caído, levantar-me-ei; se morar nas trevas, o Senhor será a minha luz."}, {"ref": "Romanos 8:28", "texto": "E sabemos que todas as coisas contribuem juntamente para o bem daqueles que amam a Deus, daqueles que são chamados por seu decreto."}, {"ref": "Salmos 23:1", "texto": "O Senhor é o meu pastor; nada me faltará."}, {"ref": "Efésios 6:10", "texto": "No demais, irmãos meus, fortalecei-vos no Senhor e na força do seu poder."}, {"ref": "Isaías 43:18-19", "texto": "Não vos lembreis das coisas passadas, nem considereis as antigas. Eis que farei uma coisa nova, e, agora, sairá à luz; porventura, não a sabereis?"}, {"ref": "2 Timóteo 1:7", "texto": "Porque Deus não nos deu o espírito de temor, mas de fortaleza, e de amor, e de moderação."}, {"ref": "Provérbios 3:5-6", "texto": "Confia no Senhor de todo o teu coração e não te estribes no teu próprio entendimento. Reconhece-o em todos os teus caminhos, e ele endireitará as tuas veredas."}, {"ref": "Salmos 30:5", "texto": "Porque não passa de um momento a sua ira; o seu favor dura toda a vida; o choro pode durar uma noite, mas a alegria vem pela manhã."}], "motivos": ["Cada dia limpo é um presente que você dá a si mesmo.", "Você não precisa vencer a vida inteira hoje. Só hoje.", "A vontade passa. Você continua.", "Você está construindo alguém em quem pode confiar.", "Respirar fundo por alguns minutos já muda muita coisa.", "O desconforto de agora é menor que o peso de depois.", "Você merece paz, não apenas alívio.", "Liberdade é poder escolher, e hoje você está escolhendo.", "Cair não apaga o caminho que você já andou.", "Pequenas escolhas repetidas viram uma vida nova.", "Você não está sozinho nessa caminhada.", "Hoje é um bom dia para ser gentil com você.", "O seu \"não\" de hoje é um \"sim\" para quem você quer ser.", "A vontade pode gritar, mas não manda em você.", "Mais energia, mais clareza, mais presença: é isso que você está ganhando.", "Quando a vontade apertar, fale com alguém de confiança.", "Mudar de ambiente ajuda: uma caminhada curta pode virar o jogo.", "Você já resistiu antes. Pode resistir de novo.", "Progresso não é perfeição.", "Quem você ama também ganha com a sua liberdade.", "Cuide do corpo hoje: água, comida e descanso.", "Fome, raiva, solidão e cansaço deixam tudo mais difícil. Cuide deles primeiro.", "A vontade é como uma onda: sobe, chega ao pico e desce.", "O seu eu de amanhã agradece a escolha de hoje.", "A graça não é motivo para parar; é força para continuar.", "Aprender a lidar com o que você sente leva tempo, e tudo bem.", "Escreva como você está se sentindo. Dar nome ajuda.", "Um dia de cada vez é o suficiente.", "Você não é o seu hábito.", "Cada manhã é um recomeço disponível.", "A disciplina de hoje vira a tranquilidade de amanhã.", "Celebre as pequenas vitórias. Elas são reais.", "Pedir ajuda também é um ato de força.", "Ocupe as mãos e a mente: o tédio costuma abrir a porta.", "Hoje você tem a chance de dormir em paz.", "A sua história ainda está sendo escrita.", "Ninguém precisa ser forte o tempo todo. Só agora.", "Lembre-se do motivo que fez você começar.", "Você é amado como está, e pode crescer a partir daqui."]};
+</script>
+<script>
+{
+// ---------- Datas (sempre locais, "AAAA-MM-DD") ----------
+const pad = n => String(n).padStart(2,'0');
+const toKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const todayKey = () => toKey(new Date());
+const utc = k => { const [y,m,d]=k.split('-').map(Number); return Date.UTC(y,m-1,d); };
+const addDays = (k,n) => { const t=new Date(utc(k)+n*864e5); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}-${pad(t.getUTCDate())}`; };
+const diff = (a,b) => Math.round((utc(b)-utc(a))/864e5);
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const fmt = k => { const [y,m,d]=k.split('-'); return `${d}/${m}/${y}`; };
+const fmtShort = k => { const [,m,d]=k.split('-').map(Number); return `${d} ${MESES[m-1].slice(0,3).toLowerCase()}`; };
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+// ---------- Armazenamento local ----------
+const KEY='diaLimpo.v1';
+const DEFAULT={startDate:null,relapses:[],confirmed:[],habitName:''};
+let storageOk=true;
+function load(){ try{ const r=localStorage.getItem(KEY); return r?{...DEFAULT,...JSON.parse(r)}:{...DEFAULT}; }catch(e){ storageOk=false; return {...DEFAULT}; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); storageOk=true; }catch(e){ storageOk=false; } }
+let state=load();
+let today=todayKey();
+let view=null;
+
+// ---------- Estatísticas ----------
+function stats(){
+  const rel=[...new Set(state.relapses)].filter(d=>d>=state.startDate&&d<=today).sort();
+  const past=[]; let seg=state.startDate;
+  for(const r of rel){ const n=diff(seg,r); if(n>0) past.push({start:seg,end:addDays(r,-1),days:n}); seg=addDays(r,1); }
+  const current = seg>today?0:diff(seg,today)+1;
+  return {current,seg,best:Math.max(current,0,...past.map(p=>p.days)),total:Math.max(0,diff(state.startDate,today)+1-rel.length),past:past.reverse(),rel:new Set(rel),conf:new Set(state.confirmed)};
+}
+function status(k,s){ if(!state.startDate||k<state.startDate||k>today) return 'none'; if(s.rel.has(k)) return 'relapse'; if(s.conf.has(k)) return 'confirmed'; return 'clean'; }
+
+// ---------- Mensagem do dia (rodízio sem repetição imediata) ----------
+function rng(seed){ let a=seed>>>0; return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}; }
+function perm(n,cycle,salt){ const r=rng(cycle*7919+salt),a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function pick(n,day,salt){ const c=Math.floor(day/n),p=((day%n)+n)%n,a=perm(n,c,salt),prev=perm(n,c-1,salt)[n-1]; if(n>1&&a[0]===prev)[a[0],a[1]]=[a[1],a[0]]; return a[p]; }
+function daily(k){ const d=diff('2024-01-01',k); return {v:CONTEUDO.versiculos[pick(CONTEUDO.versiculos.length,d,101)],m:CONTEUDO.motivos[pick(CONTEUDO.motivos.length,d,202)]}; }
+
+// ---------- Folha de opções (substitui alert/confirm) ----------
+function sheet(html,bind){ $('sheet').innerHTML=html; $('scrim').hidden=false; bind&&bind(); }
+function close(){ $('scrim').hidden=true; }
+let locked=false;
+$('scrim').addEventListener('click',e=>{ if(e.target.id==='scrim'&&!locked) close(); });
+function choose(title,text,opts){
+  sheet(`<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}<div class="opts">${opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-i="${i}">${esc(o.t)}</button>`).join('')}<button class="opt" data-i="x">Cancelar</button></div>`,
+    ()=>$('sheet').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ close(); const o=opts[b.dataset.i]; o&&o.f(); }));
+}
+function notice(t){ const n=$('notice'); n.textContent=t; n.hidden=!t; }
+$('notice').onclick=()=>notice('');
+
+// ---------- Ações ----------
+const without=(a,x)=>a.filter(d=>d!==x), withIt=(a,x)=>a.includes(x)?a:[...a,x];
+function update(p){ state={...state,...p}; save(); render(); }
+function relapse(k){ update({relapses:withIt(state.relapses,k),confirmed:without(state.confirmed,k)}); notice('Tudo bem. Recomeçar também é coragem. Sua caminhada continua contando.'); }
+function toggle(k){ const has=state.confirmed.includes(k); update({confirmed:has?without(state.confirmed,k):withIt(state.confirmed,k)}); if(!has&&k===today) notice('Mais um dia. Que bom ter você aqui.'); }
+
+$('btnToday').onclick=()=>toggle(today);
+$('btnRelapse').onclick=()=>choose('Registrar recaída','Sem culpa: isso só ajusta a contagem. Quando foi?',[
+  {t:'Hoje',cls:'pri',f:()=>relapse(today)},{t:'Ontem',f:()=>relapse(addDays(today,-1))}]);
+
+function dayPress(k){
+  const s=stats(),st=status(k,s),title=k===today?'Hoje':fmt(k);
+  if(st==='none'){ if(k<state.startDate) choose(title,'Este dia é anterior ao início do acompanhamento.',[{t:'Começar a contar daqui',cls:'pri',f:()=>update({startDate:k})}]); return; }
+  if(st==='relapse') return choose(title,'Este dia está marcado como recaída.',[{t:'Remover recaída',cls:'pri',f:()=>update({relapses:without(state.relapses,k)})}]);
+  choose(title,st==='confirmed'?'Dia limpo confirmado.':'Dia limpo.',[
+    {t:st==='confirmed'?'Desconfirmar':'Confirmar dia',cls:'pri',f:()=>toggle(k)},
+    {t:'Marcar recaída',f:()=>relapse(k)}]);
+}
+
+// ---------- Primeiro uso e ajustes ----------
+function stepper(id,val,plusOff){ return `<div class="step"><button id="${id}M" aria-label="Dia anterior">−</button><b id="${id}V">${val}</b><button id="${id}P" aria-label="Próximo dia" ${plusOff?'disabled':''}>+</button></div>`; }
+function onboarding(){
+  let start=today;
+  const lbl=()=>start===today?'Hoje':fmt(start);
+  sheet(`<h3>Um dia de cada vez.</h3><p>Acompanhe seus dias livres, com uma palavra de ânimo todo dia. Tudo fica guardado só neste aparelho.</p>
+  <div class="field"><label for="hn">O que você quer deixar? (opcional)</label><input id="hn" maxlength="40" placeholder="Ex.: o cigarro, as redes à noite…"><div class="small">Aparece só dentro do app.</div></div>
+  <div class="field"><label>Desde quando você está livre?</label>${stepper('st',lbl(),true)}</div>
+  <div class="opts"><button class="opt pri" id="go">Começar</button></div>`,()=>{
+    const ref=()=>{ $('stV').textContent=lbl(); $('stP').disabled=start>=today; };
+    $('stM').onclick=()=>{start=addDays(start,-1);ref();};
+    $('stP').onclick=()=>{start=addDays(start,1);ref();};
+    $('go').onclick=()=>{ locked=false; close(); update({...DEFAULT,startDate:start,habitName:$('hn').value.trim()}); };
+  });
+  locked=true;
+}
+$('openSettings').onclick=()=>{
+  sheet(`<h3>Ajustes</h3>
+  <div class="field"><label for="hn">O que você quer deixar</label><input id="hn" maxlength="40" value="${esc(state.habitName)}" placeholder="Opcional"></div>
+  <div class="field"><label>Início do acompanhamento</label>${stepper('st',fmt(state.startDate),state.startDate>=today)}</div>
+  <div class="field"><label>Backup</label><div class="opts"><button class="opt" id="exp">Copiar backup</button><button class="opt" id="imp">Restaurar backup</button></div><div class="small" id="bmsg">Guarde o texto copiado nas Notas, por exemplo. Ele restaura tudo se você trocar de celular ou apagar o app.</div></div>
+  <div class="field"><label>Privacidade</label><div class="small" style="margin:0 0 8px">Nada é enviado para a internet e não existe conta.</div><button class="opt dan" id="del" style="width:100%">Apagar todos os dados</button></div>
+  <div class="opts"><button class="opt pri" id="ok">Concluir</button></div>`,()=>{
+    const ref=()=>{ $('stV').textContent=fmt(state.startDate); $('stP').disabled=state.startDate>=today; };
+    $('stM').onclick=()=>{ update({startDate:addDays(state.startDate,-1)}); ref(); };
+    $('stP').onclick=()=>{ update({startDate:addDays(state.startDate,1)}); ref(); };
+    $('ok').onclick=()=>{ update({habitName:$('hn').value.trim()}); close(); };
+    $('exp').onclick=async()=>{ const txt='DIALIMPO:'+btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      try{ await navigator.clipboard.writeText(txt); $('bmsg').textContent='Backup copiado. Cole nas Notas ou em outro lugar seguro.'; }
+      catch(e){ $('bmsg').innerHTML='Copie o texto abaixo:<textarea readonly style="width:100%;margin-top:6px">'+esc(txt)+'</textarea>'; } };
+    $('imp').onclick=()=>sheet(`<h3>Restaurar backup</h3><div class="field"><label for="bk">Cole o texto do backup</label><textarea id="bk"></textarea><div class="small" id="ierr"></div></div><div class="opts"><button class="opt pri" id="rs">Restaurar</button><button class="opt" id="cn">Cancelar</button></div>`,()=>{
+      $('cn').onclick=close;
+      $('rs').onclick=()=>{ try{ const raw=$('bk').value.trim().replace(/^DIALIMPO:/,''); const d=JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if(!d.startDate||!Array.isArray(d.relapses)) throw 0; update({...DEFAULT,...d}); close(); notice('Backup restaurado.'); }
+        catch(e){ $('ierr').textContent='Esse texto não parece um backup do Dia Limpo.'; } };
+    });
+    $('del').onclick=()=>choose('Apagar todos os dados?','O histórico será apagado deste aparelho. Isso não pode ser desfeito.',[
+      {t:'Apagar',cls:'dan',f:()=>{ try{localStorage.removeItem(KEY);}catch(e){} state={...DEFAULT}; notice(''); render(); }}]);
+  });
+};
+
+// ---------- Desenho da tela ----------
+$('wds').innerHTML=['D','S','T','Q','Q','S','S'].map(d=>`<div class="wd">${d}</div>`).join('');
+$('prevM').onclick=()=>{ view=new Date(view.getFullYear(),view.getMonth()-1,1); renderCal(stats()); };
+$('nextM').onclick=()=>{ view=new Date(view.getFullYear(),view.getMonth()+1,1); renderCal(stats()); };
+$('days').onclick=e=>{ const b=e.target.closest('[data-k]'); if(b&&!b.disabled) dayPress(b.dataset.k); };
+
+function renderCal(s){
+  const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+  const [ty,tm]=today.split('-').map(Number);
+  $('monthTitle').textContent=`${MESES[m]} ${y}`;
+  $('nextM').disabled = y>ty || (y===ty && m>=tm-1);
+  let h='<div></div>'.repeat(first);
+  for(let d=1;d<=n;d++){ const k=toKey(new Date(y,m,d)),st=status(k,s);
+    h+=`<button class="day ${st} ${k===today?'today':''}" data-k="${k}" ${k>today?'disabled':''} aria-label="Dia ${d}"><span>${d}</span></button>`; }
+  $('days').innerHTML=h;
+}
+function render(){
+  today=todayKey();
+  if(!view){ const [y,m]=today.split('-').map(Number); view=new Date(y,m-1,1); }
+  const dd=daily(today);
+  $('verse').textContent=`“${dd.v.texto}”`;
+  $('ref').textContent=`${dd.v.ref} · ARC`;
+  $('reason').textContent=dd.m;
+  if(!state.startDate){ onboarding(); return; }
+  const s=stats();
+  $('count').textContent=s.current;
+  $('countLabel').textContent=s.current===1?'dia seguido':'dias seguidos';
+  $('countSub').textContent=(state.habitName?`sem ${state.habitName}`:'de liberdade')+(s.current>0?` · desde ${fmtShort(s.seg)}`:'');
+  const tr=s.rel.has(today),tc=s.conf.has(today);
+  $('btnToday').hidden=tr;
+  $('btnToday').textContent=tc?'✓ Hoje confirmado':'Marcar hoje como limpo';
+  $('btnToday').classList.toggle('done',tc);
+  $('best').textContent=s.best; $('total').textContent=s.total;
+  $('past').innerHTML=s.past.length?`<div class="sub">Sequências anteriores</div>`+s.past.map(p=>`<div class="row"><b>${p.days} ${p.days===1?'dia':'dias'}</b><span>${fmtShort(p.start)} → ${fmtShort(p.end)}</span></div>`).join(''):'';
+  renderCal(s);
+  if(!storageOk) notice('Este navegador não está salvando os dados. Instale pela Tela de Início para guardar o histórico.');
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&todayKey()!==today) render(); });
+render();
+
+// Modo offline (funciona quando o app está hospedado no seu próprio endereço)
+if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){} }
+}
+</script>
+</body>
+</html>
